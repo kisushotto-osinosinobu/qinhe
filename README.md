@@ -4,6 +4,8 @@
 
 面向软件工程课程、项目展示与实际操作学习的完整全栈项目。Web 管理端和真实微信小程序工程共用一套 Spring Boot 业务服务与 MySQL 数据库，不维护两份演示数据。
 
+Windows 成品预览包见 [GitHub Releases](https://github.com/kisushotto-osinosinobu/qinhe/releases)。下载并解压 ZIP 后双击 `Start-Qinhe.cmd`，首次启动联网准备 Java 和 MySQL。[预览包使用说明](scripts/preview/README.md)。
+
 ## 已实现能力
 
 - 账号密码登录、普通会员注册、注销、资料与密码修改；服务端 JWT + 可撤销会话，BCrypt 密码散列。
