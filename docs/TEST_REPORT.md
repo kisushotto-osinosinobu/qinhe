@@ -83,3 +83,14 @@ pnpm build:mp-weixin
 ```
 
 Maven 的机器可核查 XML/TXT 输出位于 `backend/target/surefire-reports` 与 `backend/target/failsafe-reports`，构建垃圾不提交 Git；GitHub Actions 每次运行会上传这些报告为 artifact。
+
+## Windows 成品预览包复验
+
+2026-12-03 在 Windows x64 使用 `scripts/preview/Build-Preview.ps1` 构建 ZIP，再在路径包含空格的独立目录解压并运行 `Start-Qinhe.cmd -NoBrowser`。启动器成功下载、校验并解压 Temurin 17 和 MySQL 8.0.46，Flyway 从空库应用 2 项迁移。
+
+| 用例 | 实际结果 | 状态 |
+| --- | --- | --- |
+| Web 入口与路由刷新 | `/login`、`/dashboard` 和入口 JS 资源均返回 200 | 通过 |
+| 登录、商品及接口权限 | 管理员登录后角色为 `ADMIN`，目录查询返回 5 件商品，匿名请求订单返回 401 | 通过 |
+| 模拟收银与实际库存 | 创建订单 `SO202612031420348439` 并查询为 `PAID`，演示商品可售数量从 120 变为 119 | 通过 |
+| 正常停止 | 启动窗口接收 Enter，MySQL 日志记录正常关闭 | 通过 |

@@ -15,6 +15,16 @@ function New-LocalSecret {
     return ([BitConverter]::ToString($bytes)).Replace('-', '')
 }
 
+function Get-Sha256($path) {
+    $stream = [IO.File]::OpenRead($path)
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-', '') }
+    finally {
+        $algorithm.Dispose()
+        $stream.Dispose()
+    }
+}
+
 function Get-OfficialRuntime($file, $uri, $checksum, $folder, $executable) {
     $runtime = Join-Path $state 'runtime'
     $marker = Join-Path $runtime ".verified-$folder"
@@ -26,7 +36,7 @@ function Get-OfficialRuntime($file, $uri, $checksum, $folder, $executable) {
     New-Item -Path $runtime -ItemType Directory -Force | Out-Null
     $archive = Join-Path $runtime $file
     if (!(Test-Path -LiteralPath $archive) -or
-        (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $checksum) {
+        (Get-Sha256 $archive) -ne $checksum) {
         Write-Host "Downloading $file from its official provider. First launch needs internet access."
         $partial = "$archive.part"
         $proxyArgs = @()
@@ -37,7 +47,7 @@ function Get-OfficialRuntime($file, $uri, $checksum, $folder, $executable) {
         & curl.exe @proxyArgs --fail --location --retry 2 --connect-timeout 20 --speed-limit 1024 --speed-time 30 `
             --max-time 900 --silent --show-error --output $partial $uri
         if ($LASTEXITCODE -ne 0) { throw "Download failed for $file. Check your internet connection and start again." }
-        if ((Get-FileHash -LiteralPath $partial -Algorithm SHA256).Hash -ne $checksum) {
+        if ((Get-Sha256 $partial) -ne $checksum) {
             throw "SHA-256 verification failed for $file."
         }
         Move-Item -LiteralPath $partial -Destination $archive -Force
